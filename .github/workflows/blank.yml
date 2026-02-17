@@ -1,6 +1,197 @@
-git init
-git add .
-git commit -m "Primeira versão SLA Manager"
-git branch -M main
-git remote add origin https://github.com/SEU-USUARIO/sla-manager.git
-git push -u origin main
+gerente de sla
+│
+├── index.html
+├── package.json
+├── vite.config.js
+├── vercel.json
+│
+├── src
+│ ├── main.jsx
+│ ├── App.jsx
+│ │
+│ ├── páginas
+│ │ ├── Login.jsx
+│ │ ├── Dashboard.jsx
+│ │ └── Execuções.jsx
+│ │
+│ ├── layout
+│ │ └── Layout.jsx
+│ │
+│ ├── contexto
+│ │ ├── AuthContext.jsx
+│ │ └── PermissionContext.jsx
+│ │
+│ └── index.css
+{
+  "nome": "gerente-sla",
+  "privado": verdadeiro,
+  "versão": "1.0.0",
+  "tipo": "módulo",
+  "scripts": {
+    "dev": "vite",
+    "construir": "vite construir",
+    "prévia": "visite a pré-visualização"
+  },
+  "dependências": {
+    "lucide-react": "^0.344.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.22.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.0",
+    "vite": "^5.1.0"
+  }
+}
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+})
+{
+  "reescrever": [
+    { "origem": "/(.*)", "destino": "/" }
+  ]
+}
+import React from "react";
+import ReactDOM from "react-dom/client";
+Importe o aplicativo de "./App";
+import { BrowserRouter } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import { PermissionProvider } from "./context/PermissionContext";
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <Roteador do navegador>
+    <AuthProvider>
+      <Provedor de Permissões>
+        <Aplicativo />
+      </PermissionProvider>
+    </AuthProvider>
+  </BrowserRouter>
+);
+import { Routes, Route } from "react-router-dom";
+import Layout from "./layout/Layout";
+Importar Login de "./pages/Login";
+Importar Dashboard de "./pages/Dashboard";
+Importar Execuções de "./pages/Executions";
+
+export default function App() {
+  retornar (
+    <Rotas>
+      <Route path="/login" element={<Login />} />
+      <Rota
+        caminho="/"
+        elemento={
+          <Layout>
+            <Painel de controle />
+          </Layout>
+        }
+      />
+      <Rota
+        caminho="/execuções"
+        elemento={
+          <Layout>
+            <Execuções />
+          </Layout>
+        }
+      />
+    </Rotas>
+  );
+}
+import { createContext, useContext, useState } from "react";
+
+const AuthContext = createContext();
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+
+  const login = () => {
+    setUser({ nome: "Administrador" });
+  };
+
+  const logout = () => {
+    definirUsuário(nulo);
+  };
+
+  retornar (
+    <AuthContext.Provider value={{ user, login, logout }}>
+      {crianças}
+    </AuthContext.Provider>
+  );
+}
+
+export const useAuth = () => useContext(AuthContext);
+import { createContext, useContext } from "react";
+import { useAuth } from "./AuthContext";
+
+const PermissionContext = createContext();
+
+export function PermissionProvider({ children }) {
+  const { user } = useAuth();
+
+  const isAdmin = !!user;
+
+  retornar (
+    <PermissionContext.Provider value={{ isAdmin }}>
+      {crianças}
+    </PermissionContext.Provider>
+  );
+}
+
+export const usePermissions = () => useContext(PermissionContext);
+import { useAuth } from "../context/AuthContext";
+import { useNavigate } from "react-router-dom";
+
+export default function Login() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogin = () => {
+    Conecte-se();
+    navegar("/");
+  };
+
+  retornar (
+    <div style={{ padding: 40 }}>
+      <h2>Entrar</h2>
+      <button onClick={handleLogin}>Entrar</button>
+    </div>
+  );
+}
+export default function Dashboard() {
+  retornar <h1 style={{ padding: 20 }}>Painel de controle</h1>;
+}
+export default function Executions() {
+  return <h1 style={{ padding: 20 }}>Execuções</h1>;
+}
+import { Link, useLocation, Navigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { usePermissions } from "../context/PermissionContext";
+
+export default function Layout({ children }) {
+  const { user, logout } = useAuth();
+  const { isAdmin } = usePermissions();
+  const location = useLocation();
+
+  se (!usuário) retornar <Navegar para="/login" substituir />;
+
+  retornar (
+    <div style={{ display: "flex" }}>
+      <aside style={{ width: 200, padding: 20, background: "#eee" }}>
+        <h3>Gerente de SLA</h3>
+
+        <Link to="/">Painel de controle</Link>
+        <br />
+        {isAdmin && <Link to="/executions">Execuções</Link>}
+
+        <br /><br />
+        <button onClick={logout}>Sair</button>
+      </aside>
+
+      <main style={{ flex: 1 }}>{children}</main>
+    </div>
+  );
+}
+npm install
+npm run dev
